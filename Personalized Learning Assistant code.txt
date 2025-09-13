@@ -1,0 +1,62 @@
+# Personalized Learning Assistant Prototype
+# Requirements:
+#   pip install openai pandas
+
+import openai
+import pandas as pd
+
+# --- Configure OpenAI API Key ---
+openai.api_key = "YOUR_API_KEY"   # Replace with your OpenAI API key
+
+# --- Progress Tracker ---
+class ProgressTracker:
+    def _init_(self):
+        self.history = []
+
+    def log_interaction(self, question, answer):
+        self.history.append({"Question": question, "Answer": answer})
+
+    def export_progress(self, filename="student_progress.csv"):
+        df = pd.DataFrame(self.history)
+        df.to_csv(filename, index=False)
+        print(f"✅ Progress saved to {filename}")
+
+# --- AI Tutor Assistant ---
+class LearningAssistant:
+    def _init_(self, student_name):
+        self.student_name = student_name
+        self.progress = ProgressTracker()
+
+    def ask_ai(self, question, level="beginner"):
+        """Send question to GPT model for answer with personalization"""
+        prompt = f"""
+        You are a personalized learning assistant.
+        Explain the following question at a {level} level:
+        Question: {question}
+        """
+
+        response = openai.ChatCompletion.create(
+            model="gpt-4o-mini",   # Use GPT-4 or GPT-5 depending on your plan
+            messages=[{"role": "system", "content": "You are a helpful tutor."},
+                      {"role": "user", "content": prompt}],
+            max_tokens=300
+        )
+
+        answer = response["choices"][0]["message"]["content"].strip()
+        self.progress.log_interaction(question, answer)
+        return answer
+
+# --- Demo Run ---
+if _name_ == "_main_":
+    student = LearningAssistant("Manasa")  # Example student
+
+    print("👩‍🎓 Personalized Learning Assistant\n")
+    while True:
+        q = input("Ask a question (or type 'exit' to quit): ")
+        if q.lower() == "exit":
+            student.progress.export_progress()
+            break
+
+        # You can switch 'beginner' → 'intermediate' → 'advanced'
+        ans = student.ask_ai(q, level="beginner")
+        print("\n📖 Answer:\n", ans, "\n")
